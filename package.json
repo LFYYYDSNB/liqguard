@@ -1,0 +1,1 @@
+{"description":"Solana perps risk terminal — paper trading on live prices with liquidation watching, position sizing and max-safe-leverage tools.","license":"MIT","name":"liqguard","scripts":{"serve":"python3 -m http.server 8080","test":"node --test tests/math.test.mjs"},"type":"module","version":"0.1.0"}

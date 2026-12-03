@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiqGuard — Solana Perps Risk Terminal</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">LQ</div>
+    <div>
+      <h1>LiqGuard</h1>
+      <p class="tagline">Solana perps risk terminal — trade the move, survive the wick.</p>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><span class="label">Feed</span><span id="feedBadge" class="badge live">● LIVE</span></div>
+    <div class="stat"><span class="label">SOL</span><span id="solPrice" class="value">—</span></div>
+    <div class="stat"><span class="label">Equity</span><span id="equity" class="value">$10,000.00</span></div>
+    <div class="stat"><span class="label">Health</span><span id="health" class="value health-good">100</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="card markets">
+    <h2>Markets <span class="hint">live prices via CoinGecko · refreshes every 30s · click a row to trade it</span></h2>
+    <table id="marketTable">
+      <thead><tr><th>Market</th><th>Price (USD)</th><th>24h</th><th>Your position</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <div class="grid">
+    <section class="card trade">
+      <h2>Open position <span class="hint">paper trading · $10,000 play USDC · no real money</span></h2>
+      <div class="field">
+        <label>Market</label>
+        <div id="marketPicker" class="picker"></div>
+      </div>
+      <div class="field">
+        <label>Side</label>
+        <div class="seg" id="sideSeg">
+          <button data-side="long" class="active long">LONG</button>
+          <button data-side="short" class="short">SHORT</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Leverage <span id="levLabel" class="mono">10x</span></label>
+        <input type="range" id="leverage" min="1" max="50" step="1" value="10">
+        <div class="range-labels"><span>1x</span><span>50x</span></div>
+      </div>
+      <div class="field">
+        <label>Collateral (USDC) <span class="hint">available: <span id="availBal" class="mono">$10,000.00</span></span></label>
+        <input type="number" id="collateral" min="1" step="1" value="100">
+      </div>
+      <div id="preview" class="preview"></div>
+      <div id="tradeError" class="error" hidden></div>
+      <button id="openBtn" class="cta">Open position</button>
+    </section>
+
+    <section class="card positions">
+      <h2>Open positions <span class="hint">liquidation is automatic — the terminal closes you, not the other way round</span></h2>
+      <table id="posTable">
+        <thead><tr><th>Market</th><th>Side</th><th>Entry</th><th>Mark</th><th>PnL</th><th>Liq. price</th><th>Distance</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p id="noPos" class="empty">No open positions. Pick a market, set your leverage, and the terminal will watch your liquidation price for you.</p>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card tools">
+      <h2>Position-size calculator <span class="hint">risk a fixed % of equity per trade</span></h2>
+      <div class="calc-grid">
+        <label>Account equity (USDC)<input type="number" id="calcEquity" value="10000" step="100"></label>
+        <label>Risk per trade (%)<input type="number" id="calcRisk" value="1" step="0.25" min="0.1" max="10"></label>
+        <label>Entry price (USD)<input type="number" id="calcEntry" step="any"></label>
+        <label>Stop price (USD)<input type="number" id="calcStop" step="any"></label>
+      </div>
+      <div id="calcOut" class="calc-out"></div>
+    </section>
+
+    <section class="card tools">
+      <h2>Max safe leverage <span class="hint">the most leverage whose liquidation stays beyond your stop</span></h2>
+      <div class="calc-grid">
+        <label>Side
+          <select id="levSide"><option value="long">Long</option><option value="short">Short</option></select>
+        </label>
+        <label>Entry price (USD)<input type="number" id="levEntry" step="any"></label>
+        <label>Stop price (USD)<input type="number" id="levStop" step="any"></label>
+      </div>
+      <div id="levOut" class="calc-out"></div>
+      <p class="note">Rule of thumb: if your stop is 10% away, 9x is the most leverage that lets the stop save you before liquidation does. Tighter stop → more leverage survives.</p>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card chart-card">
+      <h2>Equity curve</h2>
+      <canvas id="equityChart" width="640" height="220"></canvas>
+    </section>
+    <section class="card chart-card">
+      <h2>Price — <span id="chartSymbol">SOL</span></h2>
+      <canvas id="priceChart" width="640" height="220"></canvas>
+    </section>
+  </div>
+
+  <section class="card log">
+    <h2>Activity</h2>
+    <ul id="activity"></ul>
+    <button id="resetBtn" class="ghost">Reset demo ($10,000 play USDC)</button>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Paper trading only.</strong> No wallet, no real money, no mainnet. Prices are live from CoinGecko; if the feed is unreachable the terminal switches to clearly-labelled simulated prices so the demo never dies. Liquidation math: isolated margin, 0.5% maintenance margin — see <code>risk.js</code> (unit-tested).</p>
+  <p>Built for the Solana Perps &amp; Prediction Markets Hackathon, Dec 2026. Production path: the same risk engine plugs into on-chain perp accounts (Drift / Jupiter Perps) — liquidation price, margin ratio and health score are computed identically from on-chain state.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
